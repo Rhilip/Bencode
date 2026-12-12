@@ -361,7 +361,7 @@ class TorrentFile
     {
         if (!isset($this->cache['filemode'])) {
             if ($this->getProtocol() !== self::PROTOCOL_V2) {
-                $this->cache['filemode'] = $this->getInfoField('length') ? self::FILEMODE_SINGLE : self::FILEMODE_MULTI;
+                $this->cache['filemode'] = $this->getInfoField('length') !== null ? self::FILEMODE_SINGLE : self::FILEMODE_MULTI;
             } else {
                 $fileTree = $this->getInfoField('file tree');
 

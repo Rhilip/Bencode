@@ -36,4 +36,16 @@ class TorrentV1SingleTest extends TestCase
         $torrentFileList = $clone_torrent->getFileList();
         $this->assertEquals('hx', $torrentFileList[0]['attr']);
     }
+
+    public function testZeroLengthFile() {
+        $clone_torrent = clone $this->torrent;
+        $clone_torrent->setInfoField('length', 0);
+        $clone_torrent->setInfoField('pieces', '');
+        $clone_torrent->cleanCache()->parse();
+
+        $this->assertEquals(TorrentFile::FILEMODE_SINGLE, $clone_torrent->getFileMode());
+        $this->assertFalse($clone_torrent->isDirectory());
+        $this->assertEquals(1, $clone_torrent->getFileCount());
+        $this->assertEquals(0, $clone_torrent->getSize());
+    }
 }
