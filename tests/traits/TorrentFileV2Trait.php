@@ -47,6 +47,25 @@ trait TorrentFileV2Trait
         $this->torrent->parse();
     }
 
+    public function testNonEmptyFileMustHavePiecesRoot() {
+        $this->expectException(ParseException::class);
+        $this->expectExceptionMessage('Checking Dictionary missing key: pieces root');
+
+        $fileTree = $this->torrent->getInfoField('file tree');
+        unset($fileTree['file1.dat']['']['pieces root']);
+
+        $this->torrent->setInfoField('file tree', $fileTree);
+        $this->torrent->parse();
+    }
+
+    public function testEmptyFileWithoutPiecesRoot() {
+        $fileTree = $this->torrent->getInfoField('file tree');
+        $fileTree['file1.dat'][''] = ['length' => 0];
+
+        $this->torrent->setInfoField('file tree', $fileTree);
+        $this->assertContains(['path' => 'file1.dat', 'size' => 0], $this->torrent->getFileList());
+    }
+
     public function testInvalidNodeLength() {
         $this->expectException(ParseException::class);
         $this->expectExceptionMessage('Invalid entry type in dictionary,');
