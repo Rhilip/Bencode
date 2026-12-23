@@ -672,15 +672,17 @@ class TorrentFile
 
             $file = $merkleTree[''];
 
-            $piecesRoot = self::checkTorrentDict($file, 'pieces root', 'string');
-            if (strlen($piecesRoot) != 32) {
-                throw new ParseException('Invalid pieces_root length.');
-            }
-
             $length = self::checkTorrentDict($file, 'length', 'integer');
-            if ($length > $this->getPieceLength()) {  // check pieces root of large file is exist in $root['piece layers'] or not
-                if (!array_key_exists($piecesRoot, $this->getRootField('piece layers'))) {
-                    throw new ParseException('Pieces not exist in piece layers');
+            if ($length !== 0) {  // `pieces root` only exists for non-empty files, see BEP 52
+                $piecesRoot = self::checkTorrentDict($file, 'pieces root', 'string');
+                if (strlen($piecesRoot) != 32) {
+                    throw new ParseException('Invalid pieces_root length.');
+                }
+
+                if ($length > $this->getPieceLength()) {  // check pieces root of large file is exist in $root['piece layers'] or not
+                    if (!array_key_exists($piecesRoot, $this->getRootField('piece layers'))) {
+                        throw new ParseException('Pieces not exist in piece layers');
+                    }
                 }
             }
 
