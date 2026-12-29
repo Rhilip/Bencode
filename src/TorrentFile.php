@@ -802,7 +802,7 @@ class TorrentFile
             }
         }
         if ($sortByFolder && !empty($isoFile)) {
-            $fileTree = array_merge($fileTree, $isoFile);
+            $fileTree += $isoFile;  // don't use array_merge, it renumbers numeric names like `2024`
         }
     }
 
